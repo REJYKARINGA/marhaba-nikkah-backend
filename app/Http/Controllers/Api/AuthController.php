@@ -31,7 +31,7 @@ class AuthController extends Controller
         }
 
         $user = User::create([
-            'full_name' => $request->full_name, // Full full_name
+            'name' => $request->full_name, // Map full_name to name
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
@@ -124,14 +124,14 @@ class AuthController extends Controller
     {
         return [
             'user_id' => $user->id,
-            'full_name' => $user->full_name,
+            'full_name' => $user->name,
             'username' => $user->username,
             'email' => $user->email,
             'phone' => $user->phone,
             'roles' => $user->roles->map(function ($role) {
                 return [
                     'role_id' => $role->id,
-                    'role_name' => $role->full_name,
+                    'role_name' => $role->name,
                     'role_slug' => $role->slug,
                 ];
             }),

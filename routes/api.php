@@ -19,11 +19,21 @@ Route::any('/auth.php', function (Request $request) {
 
     // For authenticated actions
     if ($request->bearerToken()) {
-        if ($action === 'logout') {
-            return app(AuthController::class)->logout($request);
-        }
-        if ($action === 'get_user_info' || $action === 'verify_token') {
-            return app(AuthController::class)->me($request);
+        $user = \Illuminate\Support\Facades\Auth::guard('sanctum')->user();
+
+        if ($user) {
+            $request->setUserResolver(function () use ($user) {
+                return $user;
+            });
+
+            if ($action === 'logout') {
+                return app(AuthController::class)->logout($request);
+            }
+            if ($action === 'get_user_info' || $action === 'verify_token') {
+                return app(AuthController::class)->me($request);
+            }
+        } else {
+            return response()->json(['success' => false, 'message' => 'Invalid or expired token'], 401);
         }
     }
 
